@@ -1,0 +1,35 @@
+# Frozen preset classical_hybrid_astar_st_final (hybrid_astar+st). Do not edit: published results were produced with exactly this file.
+# Untuned base config + parameters tuned on the nuPlan TRAIN split (objective: official closed-loop score,
+# non-reactive agents), selected by the score on a separate TRAIN confirmation set.
+# Closed-loop score tune (84 scenarios) / confirm (77 scenarios): this config 0.6483 / 0.5819; untuned defaults 0.5969 / 0.5814.
+# Option reference: cplan/nuplan/adapter.py (adapter options), the Params dataclasses of the cplan planners
+# (planner_params), and the annotated configs/planner/classical_route_lattice.yaml.
+classical_hybrid_astar_st_final:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: all
+  planner_name: hybrid_astar+st
+  planner_params:
+    goal_mode: shared
+    goal: {source: route}
+    src: {ignore_virtual: true, road_margin: 0.85, lead_corridor: reference, w_divider: 2.5094573448062056, w_edge: 3.740044064573405,
+      soft_edge_band: 1.96, obs_margin: 0.13, w_obs: 3.5948891780612824, static_speed: 1.27, w_ref: 4.486569961638554, goal_snap_lat: 3.36,
+      w_steer: 0.5715114900961497, w_steer_change: 1.9821672544023372, h_weight: 1.35}
+    traj: {v_max: 25.0, cruise: speed_limit, vref_ramp: false, w_v: 0.21980768890696434, w_a: 0.46285369567991885, w_j: 0.3207007530631671,
+      margin: 0.41, t_headway: 1.38, d_stop: 1.38, w_follow: 3.7437758092286955, b_follow: 1.56, use_occupancy: true, rear_halfwidth: 2.73}
+  time_advance: 0.0
+  time_advance_mode: lateral
+  dense_robust: true
+  replan_every: 1
+  horizon: 8.0
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 0.91
+  speed_limit_fallback: 15.0
+  loop_route_fix: true
+  stitch: false
+  yaw_rate_from_steering: false
+  reach_margin: 3.2

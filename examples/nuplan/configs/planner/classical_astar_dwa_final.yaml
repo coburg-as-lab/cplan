@@ -1,0 +1,36 @@
+# Frozen preset classical_astar_dwa_final (astar+dwa). Do not edit: published results were produced with exactly this file.
+# Untuned base config + parameters tuned on the nuPlan TRAIN split (objective: official closed-loop score,
+# non-reactive agents), selected by the score on a separate TRAIN confirmation set.
+# Closed-loop score tune (84 scenarios) / confirm (77 scenarios): this config 0.8131 / 0.8047; untuned defaults 0.7599 / 0.7988.
+# Option reference: cplan/nuplan/adapter.py (adapter options), the Params dataclasses of the cplan planners
+# (planner_params), and the annotated configs/planner/classical_route_lattice.yaml.
+classical_astar_dwa_final:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: all
+  planner_name: astar+dwa
+  planner_params:
+    goal_mode: shared
+    goal: {source: route}
+    src: {ignore_virtual: true, road_margin: 0.85, lead_corridor: reference, w_divider: 1.2083111989782842, w_edge: 0.64085505390601,
+      soft_edge_band: 0.6, obs_margin: 0.11, w_obs: 4.766997790769116, static_speed: 1.85, w_ref: 1.6340733664249785, goal_snap_lat: 4.05}
+    traj: {drop_overlapping: false, offroad_stuck_v: 1.0, goal_mode: end, path_eval: arclength, v_curve: true, v_max: 25.0,
+      offroad_mode: corners, offroad_margin: 0.3, v_des_mode: speed_limit, velocity_norm: window, w_heading: 2.2571463532954756,
+      w_dist: 1.574026803354816, w_velocity: 1.0139495391823654, w_road: 0.3023202845864996, w_path: 1.8470986072102717, min_clearance: 0.12,
+      stop_margin: 2.32, use_occupancy: true, goal_end_t: 0.95, goal_end_ahead: 5.4, a_lat_max: 1.56, stopped_ok: false}
+  time_advance: 0.0
+  time_advance_mode: lateral
+  dense_robust: true
+  replan_every: 1
+  horizon: 8.0
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 0.97
+  speed_limit_fallback: 15.0
+  loop_route_fix: true
+  stitch: false
+  yaw_rate_from_steering: false
+  reach_margin: 3.4

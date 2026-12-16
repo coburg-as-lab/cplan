@@ -1,0 +1,34 @@
+# Frozen preset classical_optim_final (route+optim). Do not edit: published results were produced with exactly this file.
+# Untuned base config + parameters tuned on the nuPlan TRAIN split (objective: official closed-loop score,
+# non-reactive agents), selected by the score on a separate TRAIN confirmation set.
+# Closed-loop score tune (84 scenarios) / confirm (77 scenarios): this config 0.8698 / 0.7943; untuned defaults 0.8167 / 0.7533.
+# Option reference: cplan/nuplan/adapter.py (adapter options), the Params dataclasses of the cplan planners
+# (planner_params), and the annotated configs/planner/classical_route_lattice.yaml.
+classical_optim_final:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: all
+  planner_name: route+optim
+  planner_params:
+    goal_mode: own
+    src: {blend_dist: 15.0}
+    traj: {reproject_keep_ok: true, v_max: 25.0, select_offroad: corners, select_offroad_margin: 0.3, v_des_mode: speed_limit,
+      a_max: 2.0, warm_start: false, drv_margin: 1.35, drop_overlapping: false, vref_mode: idm, drv_check: corners, w_speed: 0.5242927508694664,
+      w_lat: 1.918788818527964, w_jerk: 0.5780469028343969, w_acc: 0.5794098384179935, w_col: 101.76674887076166, col_margin: 0.22,
+      lat_scale: 0.89, guess_offset: 2.94, max_agents: 10, idm_T: 1.21, idm_s0: 3.72, idm_a: 1.02, w_drv_corner: 53.12724153831498}
+  time_advance: 0.3
+  time_advance_mode: lateral
+  dense_robust: true
+  replan_every: 1
+  horizon: 8.0
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 0.86
+  speed_limit_fallback: 15.0
+  loop_route_fix: true
+  stitch: false
+  yaw_rate_from_steering: false
+  reach_margin: 4.12

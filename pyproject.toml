@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=77"]   # SPDX license expression (project.license = "MIT")
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cplan"
+version = "0.1.0"
+description = "Classical motion planners (A*, hybrid A*, RRT*, Frenet lattice, ST, DWA, trajectory optimisation) behind one perception-frame interface, with nuScenes and nuPlan examples"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "the cplan authors" }]
+requires-python = ">=3.9"
+keywords = [
+  "motion planning",
+  "trajectory planning",
+  "autonomous driving",
+  "A*",
+  "RRT*",
+  "Frenet lattice",
+  "dynamic window approach",
+  "nuPlan",
+  "nuScenes",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Scientific/Engineering",
+]
+# Core: everything under cplan/ (the package holds no benchmark code; examples/ is not installed).
+#   numpy, scipy      all modules
+#   numba             cplan/st.py, cplan/planners/astar.py, cplan/planners/rrt_star.py (JIT kernels)
+#   casadi            cplan/planners/optim.py (NLP, IPOPT ships with the casadi wheels)
+#   opencv            cplan/predict.py ("cv:" predictions), cplan/planners/rrt_star.py
+dependencies = [
+  "numpy>=1.21",
+  "scipy>=1.7",
+  "numba>=0.56",
+  "casadi>=3.6",
+  "opencv-python-headless>=4.5,<4.11",  # 4.11 changed cv2.fillPoly: a few plans differ (docs/known_limitations.md)
+]
+
+[project.urls]
+Homepage = "https://github.com/coburg-as-lab/cplan"
+Issues = "https://github.com/coburg-as-lab/cplan/issues"
+Changelog = "https://github.com/coburg-as-lab/cplan/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+# nuScenes example (examples/nuscenes): cplan_nuscenes/eval.py (UniAD metric replica, skimage.draw). The perception
+# dumps are not produced here; their format is in examples/nuscenes/README.md.
+nuscenes = ["scikit-image>=0.19"]
+# The nuPlan example (examples/nuplan) has no extra: it runs in nuplan-devkit v1.2's own environment, which
+# already holds everything cplan needs except numba; cplan goes in there with --no-deps (its opencv-python-headless
+# next to the devkit's opencv-python breaks cv2). Install steps: examples/nuplan/README.md.
+# Documentation site (mkdocs.yml): mkdocs build --strict; matplotlib for docs/figures/make_figures.py
+docs = [
+  "mkdocs>=1.6",
+  "mkdocs-material>=9.5",
+  "mkdocstrings[python]>=0.26",
+  "ruff>=0.4",   # ruff formats signatures
+  "matplotlib>=3.5",
+]
+dev = ["pytest>=7", "ruff>=0.4", "pre-commit>=3", "pyyaml>=5.1"]   # pyyaml: the nuPlan preset tests (no omegaconf)
+
+[tool.setuptools.packages.find]
+include = ["cplan", "cplan.*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+src = [".", "examples/nuscenes", "examples/nuplan"]   # cplan_nuscenes and cplan_nuplan are first-party
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY", "D"]
+ignore = ["E741"]   # l / I as variable names in maths code
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"cplan/planners/dwa.py" = ["SIM108"]   # one if/else kept for readability (two long alternative calls)
+"tests/**" = ["D"]   # test names describe the tests
+"examples/*/tests/**" = ["D"]
+"conftest.py" = ["D103"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "examples/nuscenes/tests", "examples/nuplan/tests"]
+pythonpath = ["examples/nuscenes", "examples/nuplan"]   # the example packages cplan_nuscenes, cplan_nuplan
+markers = [
+  "nuplan: needs nuplan-devkit and the nuPlan maps",
+  "slow: takes more than a few seconds",
+]

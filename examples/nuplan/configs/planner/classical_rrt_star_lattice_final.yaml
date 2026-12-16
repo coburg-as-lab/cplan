@@ -1,0 +1,55 @@
+# Frozen preset classical_rrt_star_lattice_final (rrt_star+lattice). Do not edit: published results were produced with exactly this file.
+# Untuned base config + parameters tuned on the nuPlan TRAIN split (objective: official closed-loop score,
+# non-reactive agents), selected by the score on a separate TRAIN confirmation set.
+# Closed-loop score tune (84 scenarios) / confirm (77 scenarios): this config 0.7306 / 0.7755; untuned defaults 0.7224 / 0.6586.
+# Option reference: cplan/nuplan/adapter.py (adapter options), the Params dataclasses of the cplan planners
+# (planner_params), and the annotated configs/planner/classical_route_lattice.yaml.
+classical_rrt_star_lattice_final:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: all
+  planner_name: rrt_star+lattice
+  planner_params:
+    goal_mode: shared
+    goal: {source: route}
+    src: {ignore_virtual: true, drv_margin: 1.03, ego_check: circles, lead_corridor: reference, static_speed: 1.24, w_turn: 1.8987394995168143,
+      w_edge: 2.7434800875945577, guide_sigma: 2.81, guide_bias: 0.59, spline_sigma: 0.92, inflate_margin: 0.15}
+    traj:
+      v_max: 25.0
+      lead_len_along: true
+      offroad_mode: corners_soft
+      offroad_margin: 0.3
+      offroad_tier2: true
+      v_des_mode: speed_limit
+      a_max: 2.0
+      d_offsets: [-1.0, -0.5, 0.0, 0.5, 1.0]
+      kappa_check: arc
+      k_d: 4.6770973330456975
+      k_v: 0.5802692542351017
+      k_j: 0.04478073651478619
+      k_t: 0.9728671572627626
+      k_lat: 1.8126408236649365
+      k_prox: 18.71114107595579
+      safety_margin: 1.02
+      k_occ: 56.892865957194275
+      a_lat_comfort: 1.17
+      follow_tau: 2.0
+      follow_D0: 3.37
+      col_stopped_ok: true
+      check_horizon: 0.0
+  native_dense: true
+  time_advance: 0.3
+  time_advance_mode: lateral
+  replan_every: 1
+  horizon: 8.0
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 0.96
+  speed_limit_fallback: 15.0
+  loop_route_fix: true
+  stitch: false
+  yaw_rate_from_steering: false
+  reach_margin: 2.63

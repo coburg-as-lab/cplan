@@ -1,0 +1,7 @@
+# Example user path config for the nuScenes example (examples/nuscenes/cplan_nuscenes/paths.py).
+# Copy to ~/.config/cplan/paths.yaml or point CPLAN_PATHS_CONFIG at a copy.
+# Environment variables (CPLAN_DUMP_DIR, CPLAN_RESULTS_DIR) and command-line flags take precedence.
+# Relative paths are relative to this file's directory; ~ and $VARS are expanded.
+
+dump_dir: ~/data/cplan/dumps        # perception dumps: <dump_dir>/<split>/<scene>.npz
+results_dir: ~/data/cplan/results   # planner outputs of run_planner.py

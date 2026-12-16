@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Data, checkpoints and run outputs (kept outside the repository)
+*.pkl
+*.pt
+*.pth
+*.npz
+*.h5
+*.log
+*.out
+dumps/
+results/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+site/

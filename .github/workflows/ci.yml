@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04   # Python 3.9 (nuplan-devkit) has no prebuilt build for 26.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "ruff==0.17.7"   # same version as .pre-commit-config.yaml
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-24.04   # Python 3.9 (nuplan-devkit) has no prebuilt build for 26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      # Core + the nuScenes example (scikit-image for its metric); nuplan-devkit is not installed, so the nuPlan
+      # example's tests that need it (marker `nuplan`, examples/nuplan/tests/integration) skip; `slow` tests are left out.
+      - run: pip install -e ".[dev,nuscenes]"
+      - name: pytest
+        env:
+          OMP_NUM_THREADS: "1"
+          NUMBA_NUM_THREADS: "2"
+        run: pytest -q -m "not nuplan and not slow"
+
+  docs:
+    runs-on: ubuntu-24.04   # Python 3.9 (nuplan-devkit) has no prebuilt build for 26.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # API pages are rendered from the source by static analysis (griffe): no need for the benchmark extras.
+      - run: pip install -e ".[docs]"
+      - run: mkdocs build --strict

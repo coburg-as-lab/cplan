@@ -1,0 +1,36 @@
+# Frozen preset classical_astar_optim_final (astar+optim). Do not edit: published results were produced with exactly this file.
+# Untuned base config + parameters tuned on the nuPlan TRAIN split (objective: official closed-loop score,
+# non-reactive agents), selected by the score on a separate TRAIN confirmation set.
+# Closed-loop score tune (84 scenarios) / confirm (77 scenarios): this config 0.7413 / 0.6788; untuned defaults 0.6922 / 0.6223.
+# Option reference: cplan/nuplan/adapter.py (adapter options), the Params dataclasses of the cplan planners
+# (planner_params), and the annotated configs/planner/classical_route_lattice.yaml.
+classical_astar_optim_final:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: all
+  planner_name: astar+optim
+  planner_params:
+    goal_mode: shared
+    goal: {source: route}
+    src: {ignore_virtual: true, road_margin: 0.85, lead_corridor: reference, w_divider: 0.962262002616458, w_edge: 0.5225315627011113,
+      soft_edge_band: 2.52, obs_margin: 0.44, w_obs: 7.753143317312426, static_speed: 0.61, w_ref: 8.434090955426349, goal_snap_lat: 4.3}
+    traj: {vref_mode: idm, drv_check: corners, reproject_keep_ok: true, v_max: 25.0, select_offroad: corners, select_offroad_margin: 0.3,
+      v_des_mode: speed_limit, a_max: 2.0, warm_start: false, drv_margin: 1.35, drop_overlapping: false, w_speed: 0.9173202762184602,
+      w_lat: 4.237094287041065, w_jerk: 1.6058235047635492, w_acc: 2.04287657236221, w_col: 672.0189588011078, col_margin: 0.28,
+      lat_scale: 1.3, guess_offset: 1.76, max_agents: 10, idm_T: 1.42, idm_s0: 3.63, idm_a: 1.09, w_drv_corner: 195.5946262506656}
+  time_advance: 0.0
+  time_advance_mode: lateral
+  dense_robust: true
+  replan_every: 1
+  horizon: 8.0
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 1.0
+  speed_limit_fallback: 15.0
+  loop_route_fix: true
+  stitch: false
+  yaw_rate_from_steering: false
+  reach_margin: 4.23

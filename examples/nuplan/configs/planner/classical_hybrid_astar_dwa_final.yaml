@@ -1,0 +1,38 @@
+# Frozen preset classical_hybrid_astar_dwa_final (hybrid_astar+dwa). Do not edit: published results were produced with exactly this file.
+# Untuned base config + parameters tuned on the nuPlan TRAIN split (objective: official closed-loop score,
+# non-reactive agents), selected by the score on a separate TRAIN confirmation set.
+# Closed-loop score tune (84 scenarios) / confirm (77 scenarios): this config 0.7832 / 0.8128; untuned defaults 0.7158 / 0.7995.
+# Option reference: cplan/nuplan/adapter.py (adapter options), the Params dataclasses of the cplan planners
+# (planner_params), and the annotated configs/planner/classical_route_lattice.yaml.
+classical_hybrid_astar_dwa_final:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: all
+  planner_name: hybrid_astar+dwa
+  planner_params:
+    goal_mode: shared
+    goal: {source: route}
+    src: {ignore_virtual: true, road_margin: 0.85, lead_corridor: reference, w_divider: 2.125270479700245, w_edge: 1.142927387859723,
+      soft_edge_band: 0.82, obs_margin: 0.36, w_obs: 1.4375435156645793, static_speed: 0.71, w_ref: 0.3879069091526872, goal_snap_lat: 2.97,
+      w_steer: 0.893101755014241, w_steer_change: 0.39535875829767103, h_weight: 1.95}
+    traj: {drop_overlapping: false, offroad_stuck_v: 1.0, goal_mode: end, path_eval: arclength, v_curve: true, v_max: 25.0,
+      offroad_mode: corners, offroad_margin: 0.3, v_des_mode: speed_limit, velocity_norm: window, w_heading: 0.5441696069588778,
+      w_dist: 0.06380909786728443, w_velocity: 0.055402932762138514, w_road: 1.9534615988988766, w_path: 0.21150000843343772,
+      min_clearance: 0.5, stop_margin: 2.49, use_occupancy: false, goal_end_t: 1.21, goal_end_ahead: 3.2, a_lat_max: 1.67,
+      stopped_ok: true}
+  time_advance: 0.0
+  time_advance_mode: lateral
+  dense_robust: true
+  replan_every: 1
+  horizon: 8.0
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 0.87
+  speed_limit_fallback: 15.0
+  loop_route_fix: true
+  stitch: false
+  yaw_rate_from_steering: false
+  reach_margin: 2.36

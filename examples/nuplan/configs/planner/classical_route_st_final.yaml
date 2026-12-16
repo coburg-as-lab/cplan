@@ -1,0 +1,32 @@
+# Frozen preset classical_route_st_final (route+st). Do not edit: published results were produced with exactly this file.
+# Untuned base config + parameters tuned on the nuPlan TRAIN split (objective: official closed-loop score,
+# non-reactive agents), selected by the score on a separate TRAIN confirmation set.
+# Closed-loop score tune (84 scenarios) / confirm (77 scenarios): this config 0.8140 / 0.7409; untuned defaults 0.8071 / 0.7189.
+# Option reference: cplan/nuplan/adapter.py (adapter options), the Params dataclasses of the cplan planners
+# (planner_params), and the annotated configs/planner/classical_route_lattice.yaml.
+classical_route_st_final:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: all
+  planner_name: route+st
+  planner_params:
+    goal_mode: own
+    src: {blend_mode: pose, blend_dist: 10.0, blend_time: 2.0}
+    traj: {v_max: 25.0, cruise: speed_limit, vref_ramp: true, w_v: 0.7226504696757359, w_a: 1.459285765188256, w_j: 0.020544392318166165,
+      margin: 0.37, t_headway: 0.53, d_stop: 1.25, w_follow: 0.9111840004553179, b_follow: 1.83, use_occupancy: false, rear_halfwidth: 2.77}
+  time_advance: 0.0
+  time_advance_mode: lateral
+  dense_robust: true
+  replan_every: 1
+  horizon: 8.0
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 0.86
+  speed_limit_fallback: 15.0
+  loop_route_fix: true
+  stitch: false
+  yaw_rate_from_steering: false
+  reach_margin: 1.58

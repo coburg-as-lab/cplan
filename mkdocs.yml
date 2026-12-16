@@ -1,0 +1,86 @@
+site_name: cplan
+site_description: Classical motion planners behind one perception-frame interface, with nuScenes and nuPlan examples
+docs_dir: docs
+repo_url: https://github.com/coburg-as-lab/cplan
+repo_name: coburg-as-lab/cplan
+edit_uri: edit/main/docs/
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Light mode
+
+nav:
+  - Home: index.md
+  - Getting started: getting_started.md
+  - Interface: interface.md
+  - User guide:
+      - Planners: planners.md
+      - Configuration: configuration.md
+      - Results: results.md
+  - Examples:
+      - nuScenes (open loop): examples/nuscenes.md
+      - nuPlan (closed loop): examples/nuplan.md
+  - API reference:
+      - Core: api/core.md
+      - Planners: api/planners.md
+      - nuScenes example: api/nuscenes.md
+      - nuPlan example: api/nuplan.md
+  - Known limitations: known_limitations.md
+  - Changelog: changelog.md
+  - Contributing: contributing.md
+  - Acknowledgements: acknowledgements.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [".", "examples/nuscenes", "examples/nuplan"]
+          options:
+            docstring_style: google
+            docstring_options:
+              # Types are given in the signatures where they are annotated, else described in the prose.
+              warn_missing_types: false
+            show_root_heading: true
+            show_root_toc_entry: true
+            heading_level: 2
+            members_order: source
+            filters: ["!^_"]
+            merge_init_into_class: true
+            show_source: false
+            show_signature_annotations: true
+            separate_signature: true
+            show_submodules: false

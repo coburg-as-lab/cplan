@@ -1,0 +1,50 @@
+# Annotated example (UNTUNED defaults; for benchmark numbers use classical_route_lattice_final): Frenet lattice
+# (cplan.planners.lattice.LatticeTraj) around the nuPlan route centreline. Ground-truth tracked objects +
+# constant-velocity forecasts, HD-map masks, Pacifica footprint (planned point = rear axle).
+# Adapter options and conventions: cplan/nuplan/adapter.py. Every option below is a constructor argument of
+# ClassicalNuPlanPlanner; nested planner_params groups become "<group>.<param>" (cplan.compose prefixes).
+classical_route_lattice:
+  _target_: cplan_nuplan.adapter.ClassicalNuPlanPlanner
+  _convert_: 'all'
+
+  planner_name: route+lattice
+  planner_params:            # nested groups become "<group>.<param>" (cplan.compose prefixes)
+    goal_mode: own           # the route source ignores the shared mask-based goal: do not compute it
+    src:
+      blend_mode: pose5      # curvature-continuous blend from the current steering; the reference starts at the ego
+                             # with the ego's heading and joins the centreline after the blend distance
+      blend_dist: 10.0       # max(10 m, 2 s x speed) (Hermite blend): a stable path-following law; on the raw
+      blend_time: 2.0        # centreline the 10 Hz replanning oscillates around it with growing amplitude and the
+                             # Frenet candidates cannot start from standstill with a heading error
+    traj:
+      v_max: 25.0             # nuPlan speed limits exceed the nuScenes caps (13.9-20 m/s); desired speed = limit
+      lead_len_along: true    # follow distance from the lead's own length (red-light boxes are wide, not long)
+      # nuPlan-like drivable check: all 4 footprint corners >= 0.3 m inside the road
+      offroad_mode: corners
+      offroad_margin: 0.3
+      offroad_tier2: true
+      v_des_mode: speed_limit   # desired speed = lane speed limit (nuScenes default: current speed)
+      a_max: 2.0                # m/s^2 hard acceleration limit (nuScenes default 3.0): nuPlan's comfort metric
+                                # fails above 2.4 m/s^2 longitudinal; 2.0 leaves room for the LQR tracker
+      d_offsets: [-1.0, -0.5, 0.0, 0.5, 1.0]   # no +-3.5 m "lane" offsets: they ignore the lane graph; lane choice
+                                # is the route's job (as in PDM-Closed)
+      kappa_check: arc          # curvature limit on >= 0.5 m chords at any speed (the nuScenes default "segment"
+                                # turns Frenet-frame vertex kinks into large curvatures at a crawl)
+
+  # trajectory smoothness: native dense output + 0.3 s lateral compensation of the LQR tracker's lag
+  native_dense: true         # the lattice's own dense trajectory instead of a spline through 6 waypoints
+  time_advance: 0.3          # s, steering lead: heading/curvature of the output advanced by 0.3 s (LQR lag)
+  time_advance_mode: lateral # positions and speeds keep their timing (full mode costs comfort)
+  replan_every: 1            # plan at every 0.1 s simulation step
+  horizon: 8.0               # s of output trajectory (plan 3 s + constant-speed extension)
+  sample_dt: 0.1
+  agent_radius: 80.0
+  ignore_collided: true
+  drop_followers: true
+  reach_filter: true
+  red_lights: true
+  speed_limit_scale: 1.0
+  speed_limit_fallback: 15.0
+  loop_route_fix: true       # looping missions: route from the ego's roadblock onward (PDM's dedup cuts it short)
+  stitch: false              # lateral trajectory stitching (available, off)
+  yaw_rate_from_steering: false   # diagnostics with perfect_tracking_controller only (it reports angular velocity 0)
